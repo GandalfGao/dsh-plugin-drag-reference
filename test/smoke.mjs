@@ -271,6 +271,13 @@ function lastChip() {
   return call === undefined ? undefined : call.references[0]
 }
 
+/** All descendant text of a fake element, mirroring what a rendered ghost shows. */
+function deepText(node) {
+  let out = typeof node.textContent === 'string' ? node.textContent : ''
+  for (const child of node.children ?? []) out += deepText(child)
+  return out
+}
+
 /* ── case 1: a chip for a file whose name has spaces ─────────────────────── */
 
 document.elementFromPoint = () => composerTarget('session-main')
@@ -281,9 +288,8 @@ emit('pointermove', pointerEvent(140, 130, null))
 if (!body.classList.values.has('dsh-drag-ref-active')) throw new Error('drag class not applied')
 const ghost = body.children.at(-1)
 if (ghost.className !== 'dsh-drag-ref-ghost') throw new Error('no ghost created')
-if (!ghost.children.map((child) => child.textContent).join('').includes('new doc.doc')) {
-  throw new Error('ghost label missing')
-}
+if (!deepText(ghost).includes('new doc.doc')) throw new Error('ghost label missing')
+if (!deepText(ghost).includes('D:/workspace/new doc.doc')) throw new Error('ghost absolute path line missing')
 emit('pointerup', pointerEvent(140, 130, null))
 
 if (chipCalls.length !== 1) throw new Error(`expected one chip insert, got ${chipCalls.length}`)
@@ -316,6 +322,27 @@ if (lastChip()?.appearance !== 'folder') throw new Error(`case 3 appearance: ${l
 
 drag(treeRow('file', 'E:\\other\\x.md'))
 if (lastChip()?.ref !== '@E:/other/x.md') throw new Error(`case 4: ${lastChip()?.ref}`)
+
+/* ── case 4b: the ghost shows the workspace-relative path as its main line ── */
+
+emit('pointerdown', pointerEvent(0, 0, treeRow('file', ROOT + '\\src\\main.ts')))
+emit('pointermove', pointerEvent(60, 60, null))
+const ghostB = body.children.at(-1)
+if (!deepText(ghostB).includes('src/main.ts')) throw new Error('ghost main line must be workspace-relative')
+if (!deepText(ghostB).includes('D:/workspace/src/main.ts')) throw new Error('ghost must carry the absolute path')
+if (ghostB.children.length !== 2) throw new Error('ghost must have a main line and an absolute line')
+document.elementFromPoint = () => null
+emit('pointerup', pointerEvent(60, 60, null))
+document.elementFromPoint = () => composerTarget('session-main')
+
+/* ── case 4c: outside the root the absolute path is the only line ─────────── */
+
+emit('pointerdown', pointerEvent(0, 0, treeRow('file', 'E:\\other\\x.md')))
+emit('pointermove', pointerEvent(60, 60, null))
+const ghostC = body.children.at(-1)
+if (!deepText(ghostC).includes('E:/other/x.md')) throw new Error('outside-root ghost label must be absolute')
+if (ghostC.children.length !== 1) throw new Error('outside-root ghost must not carry a second line')
+emit('pointerup', pointerEvent(60, 60, null))
 
 /* ── case 5: a refused chip falls back to plain text with a separator ────── */
 
@@ -477,4 +504,4 @@ mount()
 if (!stale.removed) throw new Error('menu survived a remount')
 
 cleanup()
-console.log(`ok: 18 drag-reference cases (${chipCalls.length} chip inserts, ${textCalls.length} text inserts)`)
+console.log(`ok: 20 drag-reference cases (${chipCalls.length} chip inserts, ${textCalls.length} text inserts)`)
