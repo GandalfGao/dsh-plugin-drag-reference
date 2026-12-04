@@ -137,6 +137,6 @@ dsh plugin --profile web add github:GandalfGao/dsh-plugin-drag-reference
 - `shell.addFiles()` 和 `conversation.input.for()` 不是文档化的公开 API（公开的只有 `InputActions` 那两个方法 + `@` 触发源注册）。升级 DSH 后如果这层变了，芯片会退回纯文本，不会崩——但要重新对齐这里。
 - 只在桌面窗口（`dsh-app://`）里验证；浏览器标签页里同样可用，因为不依赖真实文件路径。
 - 文件夹拖进去只是 `@dir/` 引用，不会递归展开内容；点文件夹芯片不会打开预览（内置行为也是 `false`）。
+- **芯片正文和悬停提示只显示文件名**（如 `main.ts`）：产品的引用芯片只有一个显示字段 `label`，没有独立的 tooltip 通道。真实值仍是 `@相对路径`（发送后可见），点芯片可在右侧打开对应文件。
 - 右键菜单只在文件树上生效，且**替换**了原生菜单（行上没有值得保留的原生项）。但树的行走访没有"当前行"焦点模型，所以暂时只能右键打开——纯键盘路径要等产品先给行焦点。
-- 宿主侧写了 `~/.dsh/cache/dsh-plugin-drag-reference/mounted.json` 作为「这一行确实被加载了」的探针，不需要可以删掉 `lib/index.js` 里那段 `try`。
 - 改完 `lib/client.js` 要让浏览器拿到新版本，需要让插件行重新加载一次（`disabled: true` 再删掉，或重启应用）；只刷新页面不一定够，因为宿主按 mtime/size 算版本号。
