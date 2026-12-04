@@ -124,6 +124,7 @@ dsh plugin --profile web add github:GandalfGao/dsh-plugin-drag-reference
 
 ## 实现要点
 
+- 所有对宿主**非公开接口**的依赖（文件树行的 `data-files-*`、输入框的 `data-conversation-*`、`conversation.input.for()`）都集中在 `lib/client.js` 顶部的 `HOST` 区块。DSH 升级后只需要改那一处；某条腿缺失时启动阶段会打一条 `host seam unavailable` 告警，并按“芯片 → 纯文本 → 无操作”降级，不会把客户端弄崩。
 - 只用一个**不可见的** `conversation.input.dock` 条目换到会话级的标准属性 `inputActions`，没有可见 UI。
 - 芯片走的是和 `@` 补全选中后同一条内部通道：`ctx.sessions.scope(sessionId)` → `actx.get('conversation').input.for(actx)` → `shell.addFiles([reference], [])`。`reference` 就是补全 pick 的形状（`{ source: 'reference', ref, label, appearance, clipboardText }`），所以渲染、序列化、点击预览的行为都跟内置一致。
 - 兜底用公开的 `InputActions.captureInsertion()` + `insertText(text, span)`：投放时若输入框正在提交/仲裁（`addFiles` 返回 false），就退化成纯文本 `@路径`，不会静默失败（控制台会有一条 warn）。

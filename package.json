@@ -1,6 +1,6 @@
 {
   "name": "dsh-plugin-drag-reference",
-  "version": "0.1.2",
+  "version": "0.1.3",
   "description": "Drag a file or folder row out of the right Sidebar tree into the composer (or right-click it) to insert an @path reference chip.",
   "type": "module",
   "main": "lib/index.js",

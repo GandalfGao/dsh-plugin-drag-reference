@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.1.3 — 2026-12-04
+
+把对宿主非公开接口的依赖收拢到一处（行为无变化）。
+
+- `lib/client.js` 顶部新增 `HOST` 区块：DOM 选择器、`conversation.input.for()` 芯片通道、`InputActions` 文本兜底全部集中在这里，DSH 升级只改这一处
+- 启动时探测接缝：缺 `dom` 或 `chip-shell` 会打一条 `[drag-reference] host seam unavailable: …`，并按“芯片 → 纯文本 → 无操作”降级而不是抛错
+- 20 个用例全绿，行为与 0.1.2 一致
+
 ## 0.1.2 — 2026-12-03
 
 拖拽标签从"文件名"升级为"路径"。
